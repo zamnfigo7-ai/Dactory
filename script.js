@@ -1,4 +1,5 @@
 const AVG_MINUTES_PER_PATIENT = 12;
+const CLINIC_WHATSAPP_NUMBER = "201041313066";
 
 const defaultDoctors = [
   {
@@ -116,8 +117,23 @@ function goToOtpStep() {
   document.getElementById("patientStep1").classList.add("hidden");
   document.getElementById("patientStep2").classList.remove("hidden");
   document.getElementById("step2PatientInfo").textContent = `${name} (${phone})`;
-  document.getElementById("otpCodeBox").textContent = `كود التحقق التجريبي: ${generatedOtp}`;
+  document.getElementById("otpRevealBox").textContent =
+    "اضغط مشاركة الكود على الواتساب لكي يظهرلك كود التحقق";
   document.getElementById("loginPatientOtp").value = "";
+}
+
+function shareOtpOnWhatsapp() {
+  if (!pendingPatient || !generatedOtp) return;
+
+  document.getElementById("otpRevealBox").textContent = `كود التحقق الخاص بك: ${generatedOtp}`;
+
+  const message =
+    `كود التحقق في تطبيق دكتوري (جرجا)\n` +
+    `الاسم: ${pendingPatient.name}\n` +
+    `رقم الموبايل: ${pendingPatient.phone}\n` +
+    `الكود: ${generatedOtp}`;
+  const waUrl = `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(waUrl, "_blank");
 }
 
 function backToPatientStep1() {
@@ -130,7 +146,7 @@ function verifyAndLoginPatient() {
   if (!pendingPatient) return;
 
   if (enteredOtp !== generatedOtp) {
-    alert("كود التحقق غير صحيح! اكتب الكود الظاهر: " + generatedOtp);
+    alert("كود التحقق غير صحيح! اضغط مشاركة الكود على الواتساب لإظهار الكود الصحيح.");
     return;
   }
 

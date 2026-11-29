@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="kuWZagiZqcRi8-_x204fr7BivkTs9zkl7mACMIY1UXI" />
   <title>دكتوري - جرجا</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,12 +62,18 @@
             <button type="button" class="btn-link" onclick="backToPatientStep1()">تعديل البيانات</button>
           </div>
 
-          <p id="otpCodeBox" class="otp-box"></p>
+          <p id="otpRevealBox" class="otp-box">
+            اضغط مشاركة الكود على الواتساب لكي يظهرلك كود التحقق
+          </p>
 
           <label>أدخل كود التحقق</label>
           <input type="text" id="loginPatientOtp" placeholder="اكتب كود التحقق المكون من 4 أرقام" />
 
           <button type="button" class="btn-primary" onclick="verifyAndLoginPatient()">تأكيد والدخول</button>
+
+          <button type="button" class="btn-share" style="width: 100%; margin-top: 10px;" onclick="shareOtpOnWhatsapp()">
+            مشاركة الكود على الواتساب
+          </button>
         </div>
       </div>
 
