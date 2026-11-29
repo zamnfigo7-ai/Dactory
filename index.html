@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دكتوري - جرجا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- الهيدر العلوي -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🩺</div>
+        <div>
+          <h1>دكتوري</h1>
+          <span>عيادات وأطباء جرجا • حجز ومتابعة الدور</span>
+        </div>
+      </div>
+
+      <div id="userBar" class="user-bar hidden">
+        <span id="welcomeUserText" class="user-chip"></span>
+        <button class="btn-logout" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
+  <section id="authSection" class="container">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <span class="hero-tag">مجاني بالكامل لأهالي جرجا</span>
+        <h2>أهلاً بك في دكتوري</h2>
+        <p>احجز كشفك في جرجا وتابع دورك من مكانك بدون انتظار طويل</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="authPatientTab" class="auth-tab active" onclick="switchAuthTab('patient')">👤 دخول مريض</button>
+        <button id="authClinicTab" class="auth-tab" onclick="switchAuthTab('clinic')">🏥 دخول / تسجيل عيادة</button>
+      </div>
+
+      <!-- نموذج دخول المريض (خطوتين: الاسم والرقم ثم متابعة -> كود التحقق) -->
+      <div id="patientLoginBox" class="auth-form">
+        <div id="patientStep1">
+          <label>الاسم بالكامل</label>
+          <input type="text" id="loginPatientName" required placeholder="مثال: أحمد محمود علي" />
+
+          <label>رقم الموبايل</label>
+          <input type="tel" id="loginPatientPhone" required placeholder="01xxxxxxxxx" />
+
+          <button type="button" class="btn-primary" onclick="goToOtpStep()">متابعة</button>
+        </div>
+
+        <div id="patientStep2" class="hidden">
+          <div class="step2-summary">
+            <span id="step2PatientInfo"></span>
+            <button type="button" class="btn-link" onclick="backToPatientStep1()">تعديل البيانات</button>
+          </div>
+
+          <p id="otpCodeBox" class="otp-box"></p>
+
+          <label>أدخل كود التحقق</label>
+          <input type="text" id="loginPatientOtp" placeholder="اكتب كود التحقق المكون من 4 أرقام" />
+
+          <button type="button" class="btn-primary" onclick="verifyAndLoginPatient()">تأكيد والدخول</button>
+        </div>
+      </div>
+
+      <!-- نموذج دخول / إعداد العيادة -->
+      <form id="clinicLoginForm" class="auth-form hidden">
+        <label>اسم الدكتور</label>
+        <input type="text" id="clinicDocName" required placeholder="مثال: د. محمود السيد" />
+
+        <label>التخصص</label>
+        <select id="clinicDocSpecialty" required>
+          <option value="باطنة">باطنة</option>
+          <option value="أطفال">أطفال</option>
+          <option value="أسنان">أسنان</option>
+          <option value="عظام">عظام</option>
+          <option value="نساء وتوليد">نساء وتوليد</option>
+          <option value="أنف وأذن">أنف وأذن</option>
+        </select>
+
+        <label>عنوان العيادة في جرجا</label>
+        <input type="text" id="clinicDocAddress" required placeholder="مثال: جرجا - شارع المحطة - برج الأطباء" />
+
+        <label>أرقام التواصل للعيادة</label>
+        <input type="text" id="clinicDocPhones" required placeholder="010xxxxxxxx / 093xxxxxxx" />
+
+        <div class="two-cols">
+          <div>
+            <label>سعر الكشف (جنيه)</label>
+            <input type="number" id="clinicCheckupPrice" required placeholder="200" />
+          </div>
+          <div>
+            <label>سعر الإعادة (جنيه)</label>
+            <input type="number" id="clinicFollowupPrice" required placeholder="50" />
+          </div>
+        </div>
+
+        <label>مواعيد العمل (من الساعة كام إلى الساعة كام)</label>
+        <div class="two-cols">
+          <div>
+            <span class="mini-label">من الساعة</span>
+            <input type="time" id="clinicStartTime" value="17:00" required />
+          </div>
+          <div>
+            <span class="mini-label">إلى الساعة</span>
+            <input type="time" id="clinicEndTime" value="21:00" required />
+          </div>
+        </div>
+
+        <label>أيام العمل خلال الأسبوع</label>
+        <div id="daysSelector" class="days-grid">
+          <button type="button" class="day-chip active" data-day="السبت" onclick="toggleDayChip(this)">السبت</button>
+          <button type="button" class="day-chip active" data-day="الأحد" onclick="toggleDayChip(this)">الأحد</button>
+          <button type="button" class="day-chip active" data-day="الاثنين" onclick="toggleDayChip(this)">الاثنين</button>
+          <button type="button" class="day-chip active" data-day="الثلاثاء" onclick="toggleDayChip(this)">الثلاثاء</button>
+          <button type="button" class="day-chip active" data-day="الأربعاء" onclick="toggleDayChip(this)">الأربعاء</button>
+          <button type="button" class="day-chip" data-day="الخميس" onclick="toggleDayChip(this)">الخميس</button>
+          <button type="button" class="day-chip" data-day="الجمعة" onclick="toggleDayChip(this)">الجمعة</button>
+        </div>
+
+        <button type="submit" class="btn-primary">حفظ والدخول للوحة العيادة</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. واجهة المريض (مع القائمة الجانبية) ==================== -->
+  <div id="patientView" class="container app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <p class="sidebar-title">التنقل السريع</p>
+        <button id="navDoctorsBtn" class="side-link active" onclick="switchPatientTab('doctors')">
+          <span>🩺 أطباء جرجا</span>
+        </button>
+        <button id="navBookingsBtn" class="side-link" onclick="switchPatientTab('bookings')">
+          <span>📋 كشوفاتي</span>
+          <span id="bookingsCountBadge" class="count-badge">0</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="doctorsTabSection">
+        <div class="section-header">
+          <h2>أطباء جرجا المتاحون</h2>
+          <p>اختر التخصص أو ابحث باسم الدكتور أو الشارع في جرجا واحجز دورك</p>
+        </div>
+
+        <div class="search-section">
+          <input type="text" id="searchInput" placeholder="🔍 ابحث باسم الدكتور أو المنطقة في جرجا..." />
+          <select id="specialtyFilter">
+            <option value="all">كل التخصصات</option>
+            <option value="باطنة">باطنة</option>
+            <option value="أطفال">أطفال</option>
+            <option value="أسنان">أسنان</option>
+            <option value="عظام">عظام</option>
+            <option value="نساء وتوليد">نساء وتوليد</option>
+            <option value="أنف وأذن">أنف وأذن</option>
+          </select>
+        </div>
+
+        <div id="doctorsList" class="doctors-grid"></div>
+      </div>
+
+      <div id="myCheckupsTabSection" class="hidden">
+        <div class="section-header">
+          <h2>📋 كشوفاتي وتذاكر الدور</h2>
+          <p>تابع رقم دورك والمرضى اللي قدامك، وشارك أو اطبع تذكرة الحجز بسهولة</p>
+        </div>
+
+        <div id="bookingsList" class="bookings-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. لوحة تحكم العيادة ==================== -->
+  <div id="doctorView" class="hidden container">
+    <div class="clinic-panel">
+      <div id="clinicHeaderInfo" class="clinic-info-box"></div>
+
+      <div id="clinicStatsRow" class="stats-grid"></div>
+
+      <div class="current-turn-box">
+        <div>
+          <span class="turn-label">الدور الحالي داخل غرفة الكشف</span>
+          <strong id="currentTurnDisplay">#1</strong>
+        </div>
+        <div class="turn-actions">
+          <button class="btn-prev-turn" onclick="prevPatientTurn()">رجوع للدور السابق ↩️</button>
+          <button class="btn-next-turn" onclick="nextPatientTurn()">تمرير للدور التالي ⬅️</button>
+          <button class="btn-skip-turn" onclick="skipPatientTurn()">تخطي الدور</button>
+          <button class="btn-reset-turn" onclick="resetPatientTurn()">إعادة ضبط #1</button>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">قائمة المرضى المحجوزين</h3>
+      <div id="clinicBookingsList" class="bookings-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة الحجز (Modal) ==================== -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-content">
+      <span id="closeModal" class="close-btn">&times;</span>
+      <h3 id="modalDoctorName">حجز عند دكتور</h3>
+      <p id="modalDoctorInfo" class="modal-sub"></p>
+
+      <form id="bookingForm">
+        <label>الكشف باسم (المريض)</label>
+        <input type="text" id="bookingPatientName" required />
+
+        <label>رقم موبايل التواصل</label>
+        <input type="tel" id="bookingPatientPhone" required />
+
+        <label>نوع الحجز</label>
+        <select id="visitType" onchange="updateModalPrice()" required>
+          <option value="كشف">كشف جديد</option>
+          <option value="إعادة كشف">إعادة كشف</option>
+        </select>
+
+        <p id="modalCalculatedPrice" class="price-highlight"></p>
+
+        <label>اختار الميعاد</label>
+        <select id="appointmentTime" required></select>
+
+        <button type="submit" class="btn-primary">تأكيد الحجز وإصدار التذكرة</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
